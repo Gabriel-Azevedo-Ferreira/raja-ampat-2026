@@ -284,7 +284,7 @@
 
   function renderFriendsTab(root) {
     root.appendChild(el('h2', 'section-heading', 'Featured Personal Expedition Story Montage ("How Was The Trip?" — 4K HDR)'));
-    root.appendChild(el('p', 'section-sub', 'Director's Cut V2 (08b): 2.5s normal-speed wave into 90° top-down climb (0028_D_best), daytime + full-moon night boat 360 orbits, waterfall, paddleboard joke, Misool ridge reveals, diving opener & 0065_D water entry, Sony macro/reef sequence (including cropped/highlight-tamed Mantis Shrimp), 0090_D dolphin pod (1:58–2:17), Heart, Jellyfish Lake, Manta, Dugong & snappy bungalow drone-aways. (Original V1 backup 08 is preserved below.)'));
+    root.appendChild(el('p', 'section-sub', 'Director\'s Cut V2 (08b): 2.5s normal-speed wave into 90° top-down climb (0028_D_best), daytime + full-moon night boat 360 orbits, waterfall, paddleboard joke, Misool ridge reveals, diving opener & 0065_D water entry, Sony macro/reef sequence (including cropped/highlight-tamed Mantis Shrimp), 0090_D dolphin pod (1:58–2:17), Heart, Jellyfish Lake, Manta, Dugong & snappy bungalow drone-aways. (Original V1 backup 08 is preserved below.)'));
 
     const feat = el('section', 'feature-film');
     const masterFid = DRIVE_IDS.videos[FRIENDS_ONLY_VIDEOS[0].src.split('/').pop()];
