@@ -10,6 +10,7 @@
     "05_JellyfishLake_Gabriel_Aerial_x_Underwater_4K_HDR.mp4": "1Ud5p8Aq6pv_5Pl2q78Gssarf8Q5Dp-p5",
     "06_Trip_To_The_Heart_Misool_LoveLagoon_4K_HDR.mp4": "10PnRnpJOY0LR_F2Wv_9nJZCySJYdfChF",
     "07_Misool_Scenery_Waterfall_Sunset_And_Rotations_4K_HDR.mp4": "1Dd2oOvomVROtVxZ9icyOc-4qg45F12N2",
+    "08b_Friends_Expedition_Story_Montage_V2_4K_HDR.mp4": "1KyZmPQDtKvmAn7dcLEjOIs-IMEvoBWuV",
     "08_Friends_Complete_Expedition_Story_Montage_4K_HDR.mp4": "1qW6SOfJQV3BUFIY1-U5__kWLSt9odnMO",
     "09_WhaleSharks_TritonBay_Approved_Best_4K_SDR.mp4": "1ft_755CHeT23gLbZA2aHeVQeO7CB0i-m",
     "10_SonyA7R2_Macro_And_Reef_Best_Collection_4K_SDR.mp4": "1S2b_xa084-nt1vzlgk2d81faSJ9Hsazf",
@@ -122,7 +123,13 @@
 
   const FRIENDS_ONLY_VIDEOS = [
     {
-      title: '08 — Friends Complete Expedition Story Montage ("How Was The Trip?" — 4K HDR)',
+      title: '08b — Friends Expedition Story Montage V2 (Director\'s Cut — 4K HDR)',
+      src: 'videos/08b_Friends_Expedition_Story_Montage_V2_4K_HDR.mp4',
+      meta: '3840x2160 • 10-bit HLG HDR • Updated Boat 360s, Scenery, Diving & Snappy Ramps',
+      desc: 'Updated cut: 2.5s normal-speed wave into 90° top-down climb, daytime + full-moon night boat 360 orbits, waterfall, paddleboard joke, fast Misool ridge reveals, diving opener & water entry, Sony macro/reef sequence (including cropped/highlight-tamed Peacock Mantis Shrimp), 0090_D dolphin pod, Heart, Jellyfish Lake, Manta, Dugong & snappy bungalow drone-away finales.'
+    },
+    {
+      title: '08 — Friends Complete Expedition Story Montage V1 (Original Backup — 4K HDR)',
       src: 'videos/08_Friends_Complete_Expedition_Story_Montage_4K_HDR.mp4',
       meta: '3840x2160 • 10-bit HLG HDR • Personal Story Arc',
       desc: 'Waving Hi on top deck (0028_D), boat orbit (0031_D), backward-roll water entries (0005_D & 0065_D), going to Mommon waterfall (0015_D), chilling on the couch (0036_D), sunset & night rotation (0088_D, 0090_D), paddleboard massage joke focused on Gabriel (0055_D), C0226_best reef arch, dolphins, Love Lagoon Heart, 90° boat, Gabriel in Jellyfish Lake (0137_D), Manta, Dugong + boat smile (0162_D), and beach bungalow hammocks finale (0170_D, 0173_D, 0184_D).'
@@ -277,7 +284,7 @@
 
   function renderFriendsTab(root) {
     root.appendChild(el('h2', 'section-heading', 'Featured Personal Expedition Story Montage ("How Was The Trip?" — 4K HDR)'));
-    root.appendChild(el('p', 'section-sub', 'Chronological personal story weaving together waving Hi (0028_D), boat rotations (0031_D, 0090_D), diving entries (0005_D, 0065_D), waterfall approach (0015_D), chilling on the couch (0036_D), paddleboard massage joke focused on you (0055_D), C0226_best, dolphins, Love Lagoon Heart, Jellyfish Lake (0137_D), Manta, Dugong & beach bungalow hammocks (0170_D, 0173_D, 0184_D).'));
+    root.appendChild(el('p', 'section-sub', 'Director's Cut V2 (08b): 2.5s normal-speed wave into 90° top-down climb (0028_D_best), daytime + full-moon night boat 360 orbits, waterfall, paddleboard joke, Misool ridge reveals, diving opener & 0065_D water entry, Sony macro/reef sequence (including cropped/highlight-tamed Mantis Shrimp), 0090_D dolphin pod (1:58–2:17), Heart, Jellyfish Lake, Manta, Dugong & snappy bungalow drone-aways. (Original V1 backup 08 is preserved below.)'));
 
     const feat = el('section', 'feature-film');
     const masterFid = DRIVE_IDS.videos[FRIENDS_ONLY_VIDEOS[0].src.split('/').pop()];
