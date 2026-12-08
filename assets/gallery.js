@@ -295,7 +295,7 @@
     masterFrame.setAttribute('title', FRIENDS_ONLY_VIDEOS[0].title);
     feat.appendChild(masterFrame);
     const mActions = el('div', 'drive-actions');
-    const mDl = el('a', 'drive-link', 'Download Master 5m23s 4K HDR Film (1.0 GB)');
+    const mDl = el('a', 'drive-link', 'Download Master 6m02s 4K HDR Film V2 (1.1 GB)');
     mDl.setAttribute('href', 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(masterFid));
     mDl.setAttribute('target', '_blank');
     mDl.setAttribute('rel', 'noopener noreferrer');
@@ -324,9 +324,226 @@
     root.appendChild(fpGrid);
   }
 
+
+  // === TAB 3: PEOPLE FINDER (QUENTIN & GABRIEL) ===
+  let peopleActivePerson = 'all';
+  let peopleActiveType = 'all';
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const toastEl = document.getElementById('toast');
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.add('hidden');
+    }, 2400);
+  }
+
+  function copyPlainText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        showToast(label);
+      }).catch(function () {
+        showToast('Open the file paths drawer below to select & copy');
+      });
+    } else {
+      showToast('Open the file paths drawer below to select & copy');
+    }
+  }
+
+  function toLocalFileUrl(absPath) {
+    return 'file://' + absPath.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function resolvePeopleThumbSrc(item) {
+    if (item.thumbDataUrl) return item.thumbDataUrl;
+    return ('') + item.thumbRel;
+  }
+
+  function openPeoplePreview(item) {
+    const isLocalFileProto = window.location.protocol === 'file:';
+    const thumbSrc = resolvePeopleThumbSrc(item);
+    lightboxStage.replaceChildren();
+
+    if (isLocalFileProto && item.isVideo) {
+      const vid = document.createElement('video');
+      const srcUrl = toLocalFileUrl(item.full) + (item.thumbSec ? '#t=' + Math.max(0, item.thumbSec - 0.5).toFixed(1) : '');
+      vid.setAttribute('src', srcUrl);
+      vid.setAttribute('controls', '');
+      vid.setAttribute('autoplay', '');
+      vid.setAttribute('playsinline', '');
+      lightboxStage.appendChild(vid);
+    } else {
+      const img = document.createElement('img');
+      const isRaw = /\.(arw|cr3|dng)$/i.test(item.name);
+      img.setAttribute('src', (!isLocalFileProto || isRaw) ? thumbSrc : toLocalFileUrl(item.full));
+      img.setAttribute('alt', item.note);
+      lightboxStage.appendChild(img);
+    }
+
+    const timeNote = item.isVideo && item.thumbSec != null ? ' (appears @ ' + Number(item.thumbSec).toFixed(1) + 's)' : '';
+    lightboxCaption.textContent = item.full + timeNote + ' — ' + item.note;
+    lightbox.classList.remove('hidden');
+  }
+
+  function renderPeopleTab(root) {
+    const pData = Array.isArray(window.PEOPLE_INDEX_DATA) ? window.PEOPLE_INDEX_DATA : [];
+    root.appendChild(el('h2', 'section-heading', 'Quentin & Gabriel — Photos & Videos Finder (' + pData.length + ' Verified Files)'));
+    root.appendChild(el('p', 'section-sub', 'Matched across all 736 expedition files using Quentin\'s blue/green (cyan/teal) fins & outfits (IMG_4485, IMG_4518, IMG_4658) and Gabriel\'s orange fins & outfits (DJI_0074_D). Filter by person or media type and copy all matching file paths in one click.'));
+
+    const qCount = pData.filter(function (x) { return x.who.indexOf('quentin') !== -1; }).length;
+    const gCount = pData.filter(function (x) { return x.who.indexOf('gabriel') !== -1; }).length;
+    const bCount = pData.filter(function (x) { return x.who.indexOf('quentin') !== -1 && x.who.indexOf('gabriel') !== -1; }).length;
+
+    const controlsRow = el('div', 'people-controls-row');
+    const personGroup = el('div', 'people-filter-group');
+    const typeGroup = el('div', 'people-filter-group');
+    const copyAllBtn = el('button', 'people-action-btn', 'Copy Visible File Paths');
+    copyAllBtn.setAttribute('type', 'button');
+
+    const statsBar = el('div', 'people-stats-bar');
+    const drawer = el('details', 'people-paths-drawer');
+    drawer.setAttribute('open', '');
+    const drawerSummary = el('summary');
+    const pathsPre = el('pre', 'people-paths-pre');
+    drawer.appendChild(drawerSummary);
+    drawer.appendChild(pathsPre);
+
+    const grid = el('div', 'people-grid');
+
+    function getFilteredPeople() {
+      return pData.filter(function (item) {
+        const hasG = item.who.indexOf('gabriel') !== -1;
+        const hasQ = item.who.indexOf('quentin') !== -1;
+        if (peopleActivePerson === 'quentin' && !hasQ) return false;
+        if (peopleActivePerson === 'gabriel' && !hasG) return false;
+        if (peopleActivePerson === 'both' && !(hasG && hasQ)) return false;
+        if (peopleActiveType === 'video' && !item.isVideo) return false;
+        if (peopleActiveType === 'photo' && !item.isPhoto) return false;
+        return true;
+      });
+    }
+
+    function updateCards() {
+      Array.from(personGroup.children).forEach(function (b) {
+        b.classList.toggle('active', b.dataset.val === peopleActivePerson);
+      });
+      Array.from(typeGroup.children).forEach(function (b) {
+        b.classList.toggle('active', b.dataset.val === peopleActiveType);
+      });
+
+      const list = getFilteredPeople();
+      const vCnt = list.filter(function (x) { return x.isVideo; }).length;
+      const pCnt = list.filter(function (x) { return x.isPhoto; }).length;
+
+      statsBar.textContent = 'Showing ' + list.length + ' files (' + vCnt + ' videos, ' + pCnt + ' photos)';
+      drawerSummary.textContent = 'Plain-Text Source File Paths for Current Filter (' + list.length + ' paths — click to collapse/expand)';
+      pathsPre.textContent = list.map(function (x) { return x.full; }).join('\n');
+
+      grid.replaceChildren();
+      list.forEach(function (item) {
+        const card = el('article', 'card');
+        const thumbWrap = el('div', 'people-thumb-wrap');
+        const img = document.createElement('img');
+        img.className = 'people-thumb-img';
+        img.setAttribute('src', resolvePeopleThumbSrc(item));
+        img.setAttribute('loading', 'lazy');
+        img.setAttribute('alt', item.name);
+        thumbWrap.appendChild(img);
+
+        const badgeTxt = item.isVideo
+          ? 'VIDEO' + (item.duration ? ' • ' + Number(item.duration).toFixed(0) + 's' : '') + (item.thumbSec != null ? ' @ ' + Number(item.thumbSec).toFixed(1) + 's' : '')
+          : 'PHOTO';
+        thumbWrap.appendChild(el('span', 'people-media-badge', badgeTxt));
+
+        const pills = el('div', 'people-pills-overlay');
+        if (item.who.indexOf('quentin') !== -1) {
+          pills.appendChild(el('span', 'people-pill people-pill-quentin', 'Quentin (Blue/Green Fins)'));
+        }
+        if (item.who.indexOf('gabriel') !== -1) {
+          pills.appendChild(el('span', 'people-pill people-pill-gabriel', 'Gabriel (Orange Fins)'));
+        }
+        thumbWrap.appendChild(pills);
+        thumbWrap.addEventListener('click', function () { openPeoplePreview(item); });
+        card.appendChild(thumbWrap);
+
+        const body = el('div', 'card-body');
+        body.appendChild(el('h3', 'card-title', item.rel));
+        const dateStr = item.correctedIso ? item.correctedIso.slice(0, 16).replace('T', ' ') + ' • ' : '';
+        body.appendChild(el('div', 'card-meta', dateStr + item.camera));
+        body.appendChild(el('p', 'card-desc', item.note));
+
+        const pathRow = el('div', 'people-path-row');
+        const code = el('code', 'people-path-code', item.full);
+        code.setAttribute('title', item.full);
+        pathRow.appendChild(code);
+
+        const copyBtn = el('button', 'people-mini-btn', 'Copy');
+        copyBtn.setAttribute('type', 'button');
+        copyBtn.addEventListener('click', function () {
+          copyPlainText(item.full, 'Copied path: ' + item.name);
+        });
+        pathRow.appendChild(copyBtn);
+        body.appendChild(pathRow);
+
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    [
+      { val: 'all', label: 'All People (' + pData.length + ')' },
+      { val: 'quentin', label: 'Quentin — Blue/Green Fins (' + qCount + ')' },
+      { val: 'gabriel', label: 'Gabriel — Orange Fins (' + gCount + ')' },
+      { val: 'both', label: 'Both Together (' + bCount + ')' }
+    ].forEach(function (opt) {
+      const b = el('button', 'people-filter-btn', opt.label);
+      b.setAttribute('type', 'button');
+      b.dataset.val = opt.val;
+      b.addEventListener('click', function () {
+        peopleActivePerson = opt.val;
+        updateCards();
+      });
+      personGroup.appendChild(b);
+    });
+
+    [
+      { val: 'all', label: 'Photos + Videos' },
+      { val: 'video', label: 'Videos Only' },
+      { val: 'photo', label: 'Photos Only' }
+    ].forEach(function (opt) {
+      const b = el('button', 'people-filter-btn', opt.label);
+      b.setAttribute('type', 'button');
+      b.dataset.val = opt.val;
+      b.addEventListener('click', function () {
+        peopleActiveType = opt.val;
+        updateCards();
+      });
+      typeGroup.appendChild(b);
+    });
+
+    copyAllBtn.addEventListener('click', function () {
+      const list = getFilteredPeople();
+      copyPlainText(list.map(function (x) { return x.full; }).join('\n'), 'Copied ' + list.length + ' file paths to clipboard');
+    });
+
+    controlsRow.appendChild(personGroup);
+    controlsRow.appendChild(typeGroup);
+    controlsRow.appendChild(copyAllBtn);
+    root.appendChild(controlsRow);
+    root.appendChild(statsBar);
+    root.appendChild(drawer);
+    root.appendChild(grid);
+
+    updateCards();
+  }
+
   const TABS = [
     { id: 'insta', label: '1. @big_ocean_love Portfolio (V1)', render: renderInstagramTab },
-    { id: 'friends', label: '2. Friends & Memories Showcase (V1)', render: renderFriendsTab }
+    { id: 'friends', label: '2. Friends & Memories Showcase (V1)', render: renderFriendsTab },
+    { id: 'people', label: '3. People: Quentin & Gabriel (139)', render: renderPeopleTab }
   ];
 
   const nav = document.getElementById('nav-tabs');
